@@ -3,8 +3,8 @@
 | Phase | Scope | Status |
 | --- | --- | --- |
 | **Phase 1** | Foundation and product interface (monorepo, 3D landing page, dashboard shell, AI settings, FastAPI health & overview, initial 6-table Alembic migration, Tauri 2 scaffold) | **Complete** |
-| **Phase 2** | Authentication (Argon2id + secure HTTP-only sessions + CSRF + rate limiting), user settings persistence, and full user-isolated project management CRUD | **Complete (awaiting approval)** |
-| **Phase 3** | Safe repository ZIP upload, path-traversal/archive-bomb defenses, and language detection | Pending |
+| **Phase 2** | Authentication (Argon2id + secure HTTP-only sessions + CSRF + rate limiting), user settings persistence, and full user-isolated project management CRUD | **Complete** |
+| **Phase 3** | Safe repository ZIP upload, path-traversal/symlink/archive-bomb defenses, multi-language detection, and Code Explorer UI | **Complete (awaiting approval)** |
 | **Phase 4** | Multi-language Tree-sitter parsing, AST symbol extraction, and pgvector indexing | Pending |
 | **Phase 5** | Full multi-provider AI adapter router, streaming, and capability negotiation | Pending |
 | **Phase 6** | Repository-aware AI assistant with exact file/line citations and chat persistence | Pending |

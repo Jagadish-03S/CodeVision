@@ -28,9 +28,9 @@ export const DASHBOARD_NAV_ITEMS: NavItem[] = [
     id: "explorer",
     label: "Code Explorer",
     href: "/dashboard/explorer",
-    phase: "Phase 3–4",
-    available: false,
-    description: "Repository file tree, language detection, and Tree-sitter AST symbols.",
+    phase: "Phase 3",
+    available: true,
+    description: "Upload ZIP repositories, detect languages, and browse source files.",
   },
   {
     id: "assistant",

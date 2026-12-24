@@ -12,9 +12,12 @@ import type {
   LoginRequest,
   OverviewSummaryResponse,
   ProjectCreateRequest,
+  ProjectFileContentResponse,
+  ProjectFileResponse,
   ProjectResponse,
   ProjectUpdateRequest,
   RegisterRequest,
+  RepositoryResponse,
   UserSettingsResponse,
   UserSettingsUpdateRequest,
 } from "../shared-types";
@@ -181,6 +184,71 @@ export class CodeVisionClient {
   // AI Providers
   getAIProviders(): Promise<AIProviderResponse[]> {
     return this.request<AIProviderResponse[]>("/ai/providers");
+  }
+
+  // Repositories
+  async uploadRepositoryZip(
+    projectId: string,
+    file: File,
+  ): Promise<RepositoryResponse> {
+    const formData = new FormData();
+    formData.append("project_id", projectId);
+    formData.append("file", file);
+
+    const headers: Record<string, string> = {};
+    const token = this.csrfToken ?? readCookie("cv_csrf");
+    if (token) {
+      headers["X-CSRF-Token"] = token;
+    }
+
+    const response = await fetch(`${this.baseUrl}/repositories/upload`, {
+      method: "POST",
+      headers,
+      body: formData,
+      credentials: "include",
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      let message = `Upload failed with status ${response.status}`;
+      try {
+        const body = (await response.json()) as { detail?: string };
+        if (body.detail) message = body.detail;
+      } catch {
+        // Keep fallback
+      }
+      throw new ApiClientError(message, response.status);
+    }
+
+    return (await response.json()) as RepositoryResponse;
+  }
+
+  listProjectRepositories(projectId: string): Promise<RepositoryResponse[]> {
+    return this.request<RepositoryResponse[]>(
+      `/repositories/project/${projectId}`,
+    );
+  }
+
+  listRepositoryFiles(
+    repositoryId: string,
+    options?: { q?: string; language?: string },
+  ): Promise<ProjectFileResponse[]> {
+    const params = new URLSearchParams();
+    if (options?.q?.trim()) params.set("q", options.q.trim());
+    if (options?.language?.trim()) params.set("language", options.language.trim());
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    return this.request<ProjectFileResponse[]>(
+      `/repositories/${repositoryId}/files${qs}`,
+    );
+  }
+
+  getRepositoryFileContent(
+    repositoryId: string,
+    fileId: string,
+  ): Promise<ProjectFileContentResponse> {
+    return this.request<ProjectFileContentResponse>(
+      `/repositories/${repositoryId}/files/${fileId}/content`,
+    );
   }
 
   configureAIProvider(

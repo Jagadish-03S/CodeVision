@@ -169,3 +169,38 @@ export interface OverviewSummaryResponse {
   language_distribution: LanguageStat[];
   notice: string | null;
 }
+
+export interface RepositoryResponse {
+  id: string;
+  project_id: string;
+  name: string;
+  source_type: string;
+  file_count: number;
+  total_size_bytes: number;
+  language_breakdown: Record<string, number>;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProjectFileResponse {
+  id: string;
+  repository_id: string;
+  relative_path: string;
+  extension: string | null;
+  language: string | null;
+  size_bytes: number;
+  line_count: number;
+  is_binary: boolean;
+}
+
+export interface ProjectFileContentResponse {
+  id: string;
+  relative_path: string;
+  language: string | null;
+  size_bytes: number;
+  line_count: number;
+  is_binary: boolean;
+  truncated: boolean;
+  content: string;
+}

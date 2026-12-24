@@ -1,8 +1,9 @@
-"""Export all Phase 1 SQLAlchemy models for Alembic metadata discovery."""
+"""Export all SQLAlchemy models for Alembic metadata discovery."""
 
 from app.database.base import Base
 from app.models.ai import AIModelConfig, AIProvider
 from app.models.project import Project
+from app.models.repository import ProjectFile, Repository
 from app.models.user import User, UserSession, UserSetting
 
 __all__ = [
@@ -11,6 +12,8 @@ __all__ = [
     "UserSession",
     "UserSetting",
     "Project",
+    "Repository",
+    "ProjectFile",
     "AIProvider",
     "AIModelConfig",
 ]
