@@ -53,7 +53,7 @@ def get_overview(request: Request) -> OverviewSummaryResponse:
                 connected_ai_providers=connected_ai,
                 recent_projects=[],
                 language_distribution=[],
-                notice="Sign in to view and manage your private projects.",
+                notice=None,
             )
 
         total_projects = db.scalar(
