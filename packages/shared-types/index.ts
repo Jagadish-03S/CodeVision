@@ -204,3 +204,37 @@ export interface ProjectFileContentResponse {
   truncated: boolean;
   content: string;
 }
+
+export interface IndexSummaryResponse {
+  repository_id: string;
+  files_scanned: number;
+  symbols_indexed: number;
+  dependencies_indexed: number;
+  languages_parsed: string[];
+}
+
+export interface CodeSymbolResponse {
+  id: string;
+  repository_id: string;
+  file_id: string;
+  relative_path: string;
+  name: string;
+  kind: string;
+  language: string;
+  line_start: number;
+  line_end: number | null;
+  signature: string | null;
+  parser_engine: string;
+}
+
+export interface CodeDependencyResponse {
+  id: string;
+  repository_id: string;
+  source_file_id: string;
+  source_path: string;
+  target_module: string;
+  target_file_id: string | null;
+  target_path: string | null;
+  dependency_type: string;
+  line_number: number | null;
+}

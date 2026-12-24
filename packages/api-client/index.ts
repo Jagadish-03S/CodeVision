@@ -8,7 +8,10 @@ import type {
   AIProviderTestRequest,
   AIProviderTestResponse,
   AuthResponse,
+  CodeDependencyResponse,
+  CodeSymbolResponse,
   HealthResponse,
+  IndexSummaryResponse,
   LoginRequest,
   OverviewSummaryResponse,
   ProjectCreateRequest,
@@ -248,6 +251,38 @@ export class CodeVisionClient {
   ): Promise<ProjectFileContentResponse> {
     return this.request<ProjectFileContentResponse>(
       `/repositories/${repositoryId}/files/${fileId}/content`,
+    );
+  }
+
+  // Code Intelligence (Phase 4)
+  indexRepository(repositoryId: string): Promise<IndexSummaryResponse> {
+    return this.request<IndexSummaryResponse>(
+      `/intelligence/index/${repositoryId}`,
+      { method: "POST" },
+    );
+  }
+
+  listSymbols(
+    repositoryId: string,
+    options?: { q?: string; kind?: string; fileId?: string },
+  ): Promise<CodeSymbolResponse[]> {
+    const params = new URLSearchParams();
+    if (options?.q?.trim()) params.set("q", options.q.trim());
+    if (options?.kind?.trim()) params.set("kind", options.kind.trim());
+    if (options?.fileId) params.set("file_id", options.fileId);
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    return this.request<CodeSymbolResponse[]>(
+      `/intelligence/${repositoryId}/symbols${qs}`,
+    );
+  }
+
+  listDependencies(
+    repositoryId: string,
+    fileId?: string,
+  ): Promise<CodeDependencyResponse[]> {
+    const qs = fileId ? `?file_id=${encodeURIComponent(fileId)}` : "";
+    return this.request<CodeDependencyResponse[]>(
+      `/intelligence/${repositoryId}/dependencies${qs}`,
     );
   }
 

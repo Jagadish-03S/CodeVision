@@ -4,9 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  Braces,
   CheckCircle2,
+  Cpu,
   FileCode2,
   FolderOpen,
+  GitBranch,
   Loader2,
   Lock,
   Search,
@@ -14,6 +17,8 @@ import {
   UploadCloud,
 } from "lucide-react";
 import type {
+  CodeDependencyResponse,
+  CodeSymbolResponse,
   ProjectFileContentResponse,
   ProjectFileResponse,
   RepositoryResponse,
@@ -38,8 +43,11 @@ export default function ExplorerPage() {
   const [langFilter, setLangFilter] = useState("");
   const [selectedFile, setSelectedFile] =
     useState<ProjectFileContentResponse | null>(null);
+  const [fileSymbols, setFileSymbols] = useState<CodeSymbolResponse[]>([]);
+  const [fileDeps, setFileDeps] = useState<CodeDependencyResponse[]>([]);
 
   const [uploading, setUploading] = useState(false);
+  const [indexing, setIndexing] = useState(false);
   const [loadingFiles, setLoadingFiles] = useState(false);
   const [loadingContent, setLoadingContent] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -72,6 +80,8 @@ export default function ExplorerPage() {
     if (!activeRepoId) {
       setFiles([]);
       setSelectedFile(null);
+      setFileSymbols([]);
+      setFileDeps([]);
       return;
     }
     setLoadingFiles(true);
@@ -96,6 +106,23 @@ export default function ExplorerPage() {
     void loadFiles();
   }, [loadFiles]);
 
+  const loadFileOutline = useCallback(
+    async (repoId: string, fileId: string) => {
+      try {
+        const [syms, deps] = await Promise.all([
+          apiClient.listSymbols(repoId, { fileId }),
+          apiClient.listDependencies(repoId, fileId),
+        ]);
+        setFileSymbols(syms);
+        setFileDeps(deps);
+      } catch {
+        setFileSymbols([]);
+        setFileDeps([]);
+      }
+    },
+    [],
+  );
+
   const handleUpload = async (file: File | undefined) => {
     if (!file || !activeProjectId) return;
     if (!file.name.toLowerCase().endsWith(".zip")) {
@@ -112,22 +139,45 @@ export default function ExplorerPage() {
       );
       setFeedback({
         type: "success",
-        text: `Safely scanned "${created.name}" (${created.file_count} files, ${formatBytes(created.total_size_bytes)}).`,
+        text: `Safely scanned "${created.name}" (${created.file_count} files, ${formatBytes(created.total_size_bytes)}). Click "Index Symbols" to parse AST & imports.`,
       });
       await loadRepos();
       setActiveRepoId(created.id);
       setSelectedFile(null);
+      setFileSymbols([]);
+      setFileDeps([]);
     } catch (err) {
       setFeedback({
         type: "error",
-        text:
-          err instanceof Error
-            ? err.message
-            : "Repository upload failed.",
+        text: err instanceof Error ? err.message : "Repository upload failed.",
       });
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const handleIndex = async () => {
+    if (!activeRepoId) return;
+    setIndexing(true);
+    setFeedback(null);
+    try {
+      const summary = await apiClient.indexRepository(activeRepoId);
+      setFeedback({
+        type: "success",
+        text: `Indexed ${summary.files_scanned} files: ${summary.symbols_indexed} symbols, ${summary.dependencies_indexed} imports (${summary.languages_parsed.join(", ") || "none"}).`,
+      });
+      await loadRepos();
+      if (selectedFile) {
+        await loadFileOutline(activeRepoId, selectedFile.id);
+      }
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "Indexing failed.",
+      });
+    } finally {
+      setIndexing(false);
     }
   };
 
@@ -140,6 +190,7 @@ export default function ExplorerPage() {
         f.id,
       );
       setSelectedFile(content);
+      await loadFileOutline(activeRepoId, f.id);
     } catch (err) {
       setFeedback({
         type: "error",
@@ -218,22 +269,22 @@ export default function ExplorerPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header + Safe ZIP Upload */}
+      {/* Header + Safe ZIP Upload + Index */}
       <div className="cv-card flex flex-col justify-between gap-4 rounded-2xl p-6 lg:flex-row lg:items-center">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cv-cyan">
-            Code Explorer · Phase 3
+            Code Explorer · Phase 3–4
           </p>
           <h2 className="mt-1 text-xl font-semibold text-cv-text">
             {activeProject.name}
           </h2>
           <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-cv-muted">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-            Static-only ZIP scan · path-traversal, symlink & archive-bomb protected
+            Static AST & structural parsing · zero code execution
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {repos.length > 0 && (
             <select
               aria-label="Select uploaded repository"
@@ -241,15 +292,33 @@ export default function ExplorerPage() {
               onChange={(e) => {
                 setActiveRepoId(e.target.value);
                 setSelectedFile(null);
+                setFileSymbols([]);
+                setFileDeps([]);
               }}
               className="rounded-lg border border-cv-border bg-cv-bg px-3 py-2 text-xs text-cv-text"
             >
               {repos.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.name} ({r.file_count} files)
+                  {r.name} ({r.file_count} files · {r.status})
                 </option>
               ))}
             </select>
+          )}
+
+          {activeRepo && (
+            <button
+              type="button"
+              disabled={indexing}
+              onClick={() => void handleIndex()}
+              className="inline-flex items-center gap-2 rounded-lg border border-cv-cyan/45 bg-cv-cyan/10 px-3.5 py-2 text-xs font-medium text-cv-cyan transition hover:bg-cv-cyan/20 disabled:opacity-60"
+            >
+              {indexing ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Cpu className="h-3.5 w-3.5" />
+              )}
+              {indexing ? "Indexing..." : "Index Symbols"}
+            </button>
           )}
 
           <input
@@ -270,7 +339,7 @@ export default function ExplorerPage() {
             ) : (
               <UploadCloud className="h-4 w-4" />
             )}
-            {uploading ? "Scanning ZIP..." : "Upload Repository ZIP"}
+            {uploading ? "Scanning ZIP..." : "Upload ZIP"}
           </button>
         </div>
       </div>
@@ -335,11 +404,11 @@ export default function ExplorerPage() {
         </div>
       )}
 
-      {/* File Browser & Code Preview */}
+      {/* File Browser + Code Viewer + Symbols/Imports */}
       {activeRepo ? (
-        <div className="grid gap-5 lg:grid-cols-12">
-          {/* File List */}
-          <div className="cv-card flex max-h-[600px] flex-col rounded-2xl p-4 lg:col-span-4">
+        <div className="grid gap-5 xl:grid-cols-12">
+          {/* File Tree */}
+          <div className="cv-card flex max-h-[600px] flex-col rounded-2xl p-4 xl:col-span-3">
             <div className="relative mb-3">
               <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-cv-muted" />
               <input
@@ -384,8 +453,8 @@ export default function ExplorerPage() {
             </div>
           </div>
 
-          {/* Safe Code Viewer */}
-          <div className="cv-card flex max-h-[600px] flex-col overflow-hidden rounded-2xl lg:col-span-8">
+          {/* Code Viewer */}
+          <div className="cv-card flex max-h-[600px] flex-col overflow-hidden rounded-2xl xl:col-span-6">
             <div className="flex items-center justify-between border-b border-cv-border/70 bg-cv-bg-secondary/60 px-4 py-3 text-xs">
               <span className="inline-flex items-center gap-2 truncate font-mono text-cv-text">
                 <FileCode2 className="h-4 w-4 text-cv-cyan" />
@@ -393,8 +462,7 @@ export default function ExplorerPage() {
               </span>
               {selectedFile && (
                 <span className="shrink-0 font-mono text-[10px] text-cv-muted">
-                  {selectedFile.language} · {selectedFile.line_count} lines ·{" "}
-                  {formatBytes(selectedFile.size_bytes)}
+                  {selectedFile.language} · {selectedFile.line_count} lines
                 </span>
               )}
             </div>
@@ -417,8 +485,74 @@ export default function ExplorerPage() {
                 </>
               ) : (
                 <p className="py-12 text-center text-xs text-cv-muted">
-                  Choose any file from the left tree to inspect its contents.
+                  Choose any file to inspect its contents, symbols, and imports.
                 </p>
+              )}
+            </div>
+          </div>
+
+          {/* Symbols & Imports Inspector */}
+          <div className="cv-card flex max-h-[600px] flex-col gap-4 overflow-y-auto rounded-2xl p-4 xl:col-span-3">
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-cv-text">
+                <Braces className="h-3.5 w-3.5 text-cv-primary" />
+                <span>Symbols ({fileSymbols.length})</span>
+              </div>
+              {fileSymbols.length === 0 ? (
+                <p className="mt-2 text-[11px] text-cv-muted">
+                  {selectedFile
+                    ? 'Click "Index Symbols" to extract symbols for this file.'
+                    : "Select a file to view symbols."}
+                </p>
+              ) : (
+                <div className="mt-2 space-y-1.5">
+                  {fileSymbols.map((s) => (
+                    <div
+                      key={s.id}
+                      className="rounded-lg border border-cv-border/70 bg-cv-bg/60 px-2.5 py-1.5 text-[11px]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate font-mono font-medium text-cv-text">
+                          {s.name}
+                        </span>
+                        <span className="shrink-0 font-mono text-[10px] text-cv-cyan">
+                          L{s.line_start}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 font-mono text-[9px] uppercase text-cv-muted">
+                        {s.kind} · {s.parser_engine}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="border-t border-cv-border/60 pt-3">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-cv-text">
+                <GitBranch className="h-3.5 w-3.5 text-cv-secondary" />
+                <span>Imports ({fileDeps.length})</span>
+              </div>
+              {fileDeps.length === 0 ? (
+                <p className="mt-2 text-[11px] text-cv-muted">
+                  No indexed imports for this file.
+                </p>
+              ) : (
+                <div className="mt-2 space-y-1.5">
+                  {fileDeps.map((d) => (
+                    <div
+                      key={d.id}
+                      className="rounded-lg border border-cv-border/70 bg-cv-bg/60 px-2.5 py-1.5 text-[11px]"
+                    >
+                      <p className="truncate font-mono text-cv-text">
+                        {d.target_module}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[9px] text-cv-muted">
+                        {d.target_path ? `→ ${d.target_path}` : "external"}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           </div>
@@ -431,7 +565,7 @@ export default function ExplorerPage() {
           </p>
           <p className="mt-1 text-xs text-cv-muted">
             Upload a `.zip` repository archive to scan its file structure and
-            detect programming languages safely.
+            index symbols safely.
           </p>
         </div>
       )}

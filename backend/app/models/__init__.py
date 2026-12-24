@@ -2,6 +2,7 @@
 
 from app.database.base import Base
 from app.models.ai import AIModelConfig, AIProvider
+from app.models.intelligence import CodeDependency, CodeSymbol
 from app.models.project import Project
 from app.models.repository import ProjectFile, Repository
 from app.models.user import User, UserSession, UserSetting
@@ -14,6 +15,8 @@ __all__ = [
     "Project",
     "Repository",
     "ProjectFile",
+    "CodeSymbol",
+    "CodeDependency",
     "AIProvider",
     "AIModelConfig",
 ]
