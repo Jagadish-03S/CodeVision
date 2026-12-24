@@ -23,8 +23,20 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
-        mono: ["var(--font-jetbrains-mono)", "ui-monospace", "monospace"],
+        sans: [
+          "Inter",
+          "Segoe UI",
+          "system-ui",
+          "-apple-system",
+          "sans-serif",
+        ],
+        mono: [
+          "JetBrains Mono",
+          "Cascadia Code",
+          "Consolas",
+          "ui-monospace",
+          "monospace",
+        ],
       },
       boxShadow: {
         glow: "0 0 40px rgba(108, 140, 255, 0.16)",
