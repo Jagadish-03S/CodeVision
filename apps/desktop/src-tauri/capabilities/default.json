@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Least-privilege Phase 1 capability profile for CodeVision Desktop. Arbitrary filesystem access is intentionally disabled until Phase 12.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "codevision",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CodeVision — AI-powered software intelligence and codebase analysis platform",
+  "scripts": {
+    "dev:web": "npm --prefix apps/web run dev",
+    "build:web": "npm --prefix apps/web run build",
+    "lint:web": "npm --prefix apps/web run lint",
+    "typecheck:web": "npm --prefix apps/web run typecheck",
+    "db:up": "docker compose up -d postgres redis",
+    "db:down": "docker compose down"
+  }
+}
