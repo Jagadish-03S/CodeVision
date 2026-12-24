@@ -335,3 +335,100 @@ export interface ArchitectureGraphResponse {
   edges: GraphEdge[];
   stats: Record<string, number>;
 }
+
+export interface BugFinding {
+  file_id: string;
+  relative_path: string;
+  line_number: number;
+  rule_id: string;
+  severity: "high" | "medium" | "low";
+  confidence: string;
+  title: string;
+  explanation: string;
+}
+
+export interface BugReportResponse {
+  repository_id: string | null;
+  repository_name: string | null;
+  total: number;
+  counts: { high: number; medium: number; low: number };
+  findings: BugFinding[];
+}
+
+export interface QualityFileMetric {
+  file_id: string;
+  relative_path: string;
+  language: string;
+  line_count: number;
+  function_count: number;
+  max_function_lines: number;
+  complexity_score: number;
+  maintainability_index: number;
+}
+
+export interface QualityReportResponse {
+  repository_id: string | null;
+  repository_name: string | null;
+  files_analyzed: number;
+  total_lines: number;
+  avg_maintainability: number | null;
+  avg_complexity: number | null;
+  files: QualityFileMetric[];
+}
+
+export interface SecurityFinding {
+  file_id: string;
+  relative_path: string;
+  line_number: number;
+  rule_id: string;
+  severity: "critical" | "high" | "medium" | "low";
+  title: string;
+  remediation: string;
+  snippet_masked: string;
+}
+
+export interface SecurityReportResponse {
+  repository_id: string | null;
+  repository_name: string | null;
+  total: number;
+  counts: { critical: number; high: number; medium: number; low: number };
+  findings: SecurityFinding[];
+}
+
+export interface DocumentationResponse {
+  project_id: string;
+  repository_id: string | null;
+  markdown: string;
+  generated_at: string;
+}
+
+export interface ExportReportResponse {
+  project_name: string;
+  format: "json" | "markdown";
+  generated_at: string;
+  summary: Record<string, unknown>;
+  content?: string;
+  bug_findings?: BugFinding[];
+  security_findings?: SecurityFinding[];
+  quality_metrics?: QualityFileMetric[];
+}
+
+export interface RefactorSuggestResponse {
+  repository_id: string;
+  file_id: string;
+  relative_path: string;
+  original_code: string;
+  proposed_code: string;
+  unified_diff: string;
+  provider_key: string;
+  model_id: string;
+}
+
+export interface RefactorApplyResponse {
+  file_id: string;
+  relative_path: string;
+  line_count: number;
+  size_bytes: number;
+  sha256_hash: string;
+  status: string;
+}

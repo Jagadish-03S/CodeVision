@@ -15,8 +15,11 @@ import type {
   AIProviderTestResponse,
   ArchitectureGraphResponse,
   AuthResponse,
+  BugReportResponse,
   CodeDependencyResponse,
   CodeSymbolResponse,
+  DocumentationResponse,
+  ExportReportResponse,
   HealthResponse,
   IndexSummaryResponse,
   LoginRequest,
@@ -26,8 +29,12 @@ import type {
   ProjectFileResponse,
   ProjectResponse,
   ProjectUpdateRequest,
+  QualityReportResponse,
+  RefactorApplyResponse,
+  RefactorSuggestResponse,
   RegisterRequest,
   RepositoryResponse,
+  SecurityReportResponse,
   UserSettingsResponse,
   UserSettingsUpdateRequest,
 } from "../shared-types";
@@ -348,5 +355,73 @@ export class CodeVisionClient {
     return this.request<ArchitectureGraphResponse>(
       `/architecture/${projectId}${qs}`,
     );
+  }
+
+  // Analysis (Phase 8)
+  getBugFindings(projectId: string): Promise<BugReportResponse> {
+    return this.request<BugReportResponse>(`/analysis/${projectId}/bugs`);
+  }
+
+  getQualityMetrics(projectId: string): Promise<QualityReportResponse> {
+    return this.request<QualityReportResponse>(`/analysis/${projectId}/quality`);
+  }
+
+  // Security, Docs & Reports (Phase 9)
+  getSecurityFindings(projectId: string): Promise<SecurityReportResponse> {
+    return this.request<SecurityReportResponse>(`/security/${projectId}`);
+  }
+
+  generateDocumentation(projectId: string): Promise<DocumentationResponse> {
+    return this.request<DocumentationResponse>(
+      `/documentation/${projectId}/generate`,
+    );
+  }
+
+  exportReport(
+    projectId: string,
+    format: "json" | "markdown" = "markdown",
+  ): Promise<ExportReportResponse> {
+    return this.request<ExportReportResponse>(
+      `/reports/${projectId}/export?format=${format}`,
+    );
+  }
+
+  // AI Refactoring (Phase 10)
+  suggestRefactor(payload: {
+    repository_id: string;
+    file_id: string;
+    goal: string;
+    provider_key?: string;
+    model_id?: string;
+  }): Promise<RefactorSuggestResponse> {
+    return this.request<RefactorSuggestResponse>("/refactor/suggest", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  applyRefactor(payload: {
+    repository_id: string;
+    file_id: string;
+    proposed_code: string;
+    approved: boolean;
+  }): Promise<RefactorApplyResponse> {
+    return this.request<RefactorApplyResponse>("/refactor/apply", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  // GitHub Import (Phase 11)
+  importGitHubRepository(payload: {
+    project_id: string;
+    repo_url: string;
+    branch?: string;
+    github_token?: string;
+  }): Promise<RepositoryResponse> {
+    return this.request<RepositoryResponse>("/repositories/github/import", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   }
 }
