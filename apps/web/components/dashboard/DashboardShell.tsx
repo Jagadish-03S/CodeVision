@@ -2,18 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   Bot,
   Bug,
-  ChevronDown,
   Code2,
   FileBarChart2,
   FileText,
   FolderGit2,
   Gauge,
   LayoutDashboard,
+  LogIn,
+  LogOut,
   Menu,
   Network,
   Settings,
@@ -23,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { useAuth } from "@/components/auth/AuthContext";
 import { DASHBOARD_NAV_ITEMS } from "@/lib/navigation";
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -42,6 +44,9 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, projects, activeProjectId, setActiveProjectId, logout } =
+    useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const activeItem =
@@ -50,6 +55,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         ? pathname === "/dashboard"
         : pathname.startsWith(item.href),
     ) ?? DASHBOARD_NAV_ITEMS[0];
+
+  const handleLogout = async () => {
+    await logout();
+    router.push("/login");
+  };
 
   const renderNavLinks = () => (
     <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
@@ -74,7 +84,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <span className="flex items-center gap-2.5 truncate">
               <Icon
                 className={`h-4 w-4 shrink-0 ${
-                  isActive ? "text-cv-cyan" : "text-cv-muted group-hover:text-cv-text"
+                  isActive
+                    ? "text-cv-cyan"
+                    : "text-cv-muted group-hover:text-cv-text"
                 }`}
               />
               <span className="truncate">{item.label}</span>
@@ -104,10 +116,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               Build Stage
             </p>
             <p className="mt-1 text-xs font-medium text-cv-text">
-              Phase 1 · Foundation
+              Phase 2 · Auth & Projects
             </p>
             <p className="mt-0.5 text-[11px] text-cv-muted">
-              Desktop packaging starts in Phase 12.
+              Repo ingestion starts in Phase 3.
             </p>
           </div>
         </div>
@@ -161,31 +173,68 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Project Selector Placeholder (Honest Phase 1 state) */}
-            <Link
-              href="/dashboard/projects"
-              className="hidden items-center gap-2 rounded-lg border border-cv-border bg-cv-surface/70 px-3 py-1.5 text-xs text-cv-muted transition hover:border-cv-primary/40 hover:text-cv-text sm:inline-flex"
-            >
-              <FolderGit2 className="h-3.5 w-3.5 text-cv-primary" />
-              <span>No project selected</span>
-              <ChevronDown className="h-3.5 w-3.5" />
-            </Link>
+            {/* Live Project Selector */}
+            {user && projects.length > 0 ? (
+              <div className="hidden items-center gap-2 rounded-lg border border-cv-border bg-cv-surface/70 px-2.5 py-1 text-xs sm:inline-flex">
+                <FolderGit2 className="h-3.5 w-3.5 text-cv-primary" />
+                <select
+                  aria-label="Active project"
+                  value={activeProjectId ?? ""}
+                  onChange={(e) => setActiveProjectId(e.target.value || null)}
+                  className="max-w-[160px] bg-transparent text-xs text-cv-text focus:outline-none"
+                >
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id} className="bg-cv-bg">
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <Link
+                href="/dashboard/projects"
+                className="hidden items-center gap-2 rounded-lg border border-cv-border bg-cv-surface/70 px-3 py-1.5 text-xs text-cv-muted transition hover:border-cv-primary/40 hover:text-cv-text sm:inline-flex"
+              >
+                <FolderGit2 className="h-3.5 w-3.5 text-cv-primary" />
+                <span>{user ? "Create project" : "Projects"}</span>
+              </Link>
+            )}
 
             <button
               type="button"
-              title="Notifications (Phase 2+)"
+              title="Notifications (Phase 3+)"
               className="relative rounded-lg border border-cv-border bg-cv-surface/70 p-2 text-cv-muted transition hover:text-cv-text"
             >
               <Bell className="h-4 w-4" />
             </button>
 
-            <div
-              title="Authentication arrives in Phase 2"
-              className="flex items-center gap-2 rounded-lg border border-cv-border bg-cv-surface/70 px-2.5 py-1.5 text-xs"
-            >
-              <UserCircle2 className="h-4 w-4 text-cv-cyan" />
-              <span className="hidden text-cv-muted sm:inline">Local Dev</span>
-            </div>
+            {user ? (
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 rounded-lg border border-cv-border bg-cv-surface/70 px-2.5 py-1.5 text-xs">
+                  <UserCircle2 className="h-4 w-4 text-cv-cyan" />
+                  <span className="hidden max-w-[120px] truncate text-cv-text sm:inline">
+                    {user.display_name}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleLogout()}
+                  title="Sign out"
+                  aria-label="Sign out"
+                  className="rounded-lg border border-cv-border bg-cv-surface/70 p-2 text-cv-muted transition hover:border-red-500/40 hover:text-red-300"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-cv-primary/45 bg-cv-primary/15 px-3 py-1.5 text-xs font-medium text-cv-text transition hover:bg-cv-primary/25"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>Sign In</span>
+              </Link>
+            )}
           </div>
         </header>
 

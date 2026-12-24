@@ -3,6 +3,7 @@
  */
 
 export type ProviderKey = "openai" | "gemini" | "anthropic" | "ollama";
+export type ProjectSourceType = "empty" | "zip" | "github" | "local";
 
 export interface DatabaseHealth {
   connected: boolean;
@@ -23,6 +24,72 @@ export interface HealthResponse {
   timestamp: string;
   database: DatabaseHealth;
   security: SecurityHealth;
+}
+
+export interface UserResponse {
+  id: string;
+  email: string;
+  display_name: string;
+  is_active: boolean;
+  is_verified: boolean;
+  created_at: string;
+}
+
+export interface AuthResponse {
+  user: UserResponse;
+  csrf_token: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  display_name: string;
+  password: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface UserSettingsResponse {
+  theme: string;
+  reduced_motion: boolean;
+  default_ai_provider_id: string | null;
+  preferences: Record<string, unknown>;
+  updated_at: string;
+}
+
+export interface UserSettingsUpdateRequest {
+  theme?: string;
+  reduced_motion?: boolean;
+  preferences?: Record<string, unknown>;
+}
+
+export interface ProjectResponse {
+  id: string;
+  owner_id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  primary_language: string | null;
+  source_type: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProjectCreateRequest {
+  name: string;
+  description?: string;
+  primary_language?: string;
+  source_type?: ProjectSourceType;
+}
+
+export interface ProjectUpdateRequest {
+  name?: string;
+  description?: string;
+  primary_language?: string;
+  status?: string;
 }
 
 export interface AIModelOption {

@@ -7,8 +7,16 @@ import type {
   AIProviderResponse,
   AIProviderTestRequest,
   AIProviderTestResponse,
+  AuthResponse,
   HealthResponse,
+  LoginRequest,
   OverviewSummaryResponse,
+  ProjectCreateRequest,
+  ProjectResponse,
+  ProjectUpdateRequest,
+  RegisterRequest,
+  UserSettingsResponse,
+  UserSettingsUpdateRequest,
 } from "../shared-types";
 
 export class ApiClientError extends Error {
@@ -21,20 +29,44 @@ export class ApiClientError extends Error {
   }
 }
 
+function readCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = document.cookie.match(new RegExp(`(?:^|; )${escaped}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 export class CodeVisionClient {
   private baseUrl: string;
+  private csrfToken: string | null = null;
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
   }
 
+  setCsrfToken(token: string | null) {
+    this.csrfToken = token;
+  }
+
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
+    const method = (init?.method ?? "GET").toUpperCase();
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      ...(init?.headers as Record<string, string> | undefined),
+    };
+
+    if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS") {
+      const token = this.csrfToken ?? readCookie("cv_csrf");
+      if (token) {
+        headers["X-CSRF-Token"] = token;
+      }
+    }
+
     const response = await fetch(`${this.baseUrl}${path}`, {
       ...init,
-      headers: {
-        "Content-Type": "application/json",
-        ...(init?.headers ?? {}),
-      },
+      method,
+      headers,
+      credentials: "include",
       cache: "no-store",
     });
 
@@ -49,9 +81,14 @@ export class CodeVisionClient {
       throw new ApiClientError(message, response.status);
     }
 
+    if (response.status === 204) {
+      return undefined as T;
+    }
+
     return (await response.json()) as T;
   }
 
+  // System
   getHealth(): Promise<HealthResponse> {
     return this.request<HealthResponse>("/health");
   }
@@ -60,6 +97,88 @@ export class CodeVisionClient {
     return this.request<OverviewSummaryResponse>("/overview");
   }
 
+  // Auth
+  async register(payload: RegisterRequest): Promise<AuthResponse> {
+    const res = await this.request<AuthResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    this.setCsrfToken(res.csrf_token);
+    return res;
+  }
+
+  async login(payload: LoginRequest): Promise<AuthResponse> {
+    const res = await this.request<AuthResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    this.setCsrfToken(res.csrf_token);
+    return res;
+  }
+
+  async logout(): Promise<void> {
+    await this.request<{ message: string }>("/auth/logout", {
+      method: "POST",
+    });
+    this.setCsrfToken(null);
+  }
+
+  async getMe(): Promise<AuthResponse> {
+    const res = await this.request<AuthResponse>("/auth/me");
+    this.setCsrfToken(res.csrf_token);
+    return res;
+  }
+
+  // Settings
+  getSettings(): Promise<UserSettingsResponse> {
+    return this.request<UserSettingsResponse>("/settings");
+  }
+
+  updateSettings(
+    payload: UserSettingsUpdateRequest,
+  ): Promise<UserSettingsResponse> {
+    return this.request<UserSettingsResponse>("/settings", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  // Projects
+  listProjects(query?: string): Promise<ProjectResponse[]> {
+    const qs = query?.trim()
+      ? `?q=${encodeURIComponent(query.trim())}`
+      : "";
+    return this.request<ProjectResponse[]>(`/projects${qs}`);
+  }
+
+  createProject(payload: ProjectCreateRequest): Promise<ProjectResponse> {
+    return this.request<ProjectResponse>("/projects", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  getProject(projectId: string): Promise<ProjectResponse> {
+    return this.request<ProjectResponse>(`/projects/${projectId}`);
+  }
+
+  updateProject(
+    projectId: string,
+    payload: ProjectUpdateRequest,
+  ): Promise<ProjectResponse> {
+    return this.request<ProjectResponse>(`/projects/${projectId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  deleteProject(projectId: string): Promise<void> {
+    return this.request<void>(`/projects/${projectId}`, {
+      method: "DELETE",
+    });
+  }
+
+  // AI Providers
   getAIProviders(): Promise<AIProviderResponse[]> {
     return this.request<AIProviderResponse[]>("/ai/providers");
   }

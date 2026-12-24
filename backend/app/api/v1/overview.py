@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from sqlalchemy import func, select
 
 from app.database.session import check_database_health, get_db
@@ -13,12 +13,13 @@ from app.schemas.overview import (
     OverviewSummaryResponse,
     RecentProjectItem,
 )
+from app.security.session import get_session_from_request
 
 router = APIRouter(prefix="/overview", tags=["Overview"])
 
 
 @router.get("", response_model=OverviewSummaryResponse, summary="Get real dashboard overview")
-def get_overview() -> OverviewSummaryResponse:
+def get_overview(request: Request) -> OverviewSummaryResponse:
     db_health = check_database_health()
     if not db_health["connected"]:
         return OverviewSummaryResponse(
@@ -34,7 +35,9 @@ def get_overview() -> OverviewSummaryResponse:
     gen = get_db()
     db = next(gen)
     try:
-        total_projects = db.scalar(select(func.count(Project.id))) or 0
+        session_info = get_session_from_request(request, db)
+        user_id = session_info[1].id if session_info is not None else None
+
         configured_ai = db.scalar(
             select(func.count(AIProvider.id)).where(AIProvider.is_enabled.is_(True))
         ) or 0
@@ -42,8 +45,26 @@ def get_overview() -> OverviewSummaryResponse:
             select(func.count(AIProvider.id)).where(AIProvider.last_test_status == "connected")
         ) or 0
 
+        if user_id is None:
+            return OverviewSummaryResponse(
+                database_connected=True,
+                total_projects=0,
+                configured_ai_providers=configured_ai,
+                connected_ai_providers=connected_ai,
+                recent_projects=[],
+                language_distribution=[],
+                notice="Sign in to view and manage your private projects.",
+            )
+
+        total_projects = db.scalar(
+            select(func.count(Project.id)).where(Project.owner_id == user_id)
+        ) or 0
+
         recent_rows = db.scalars(
-            select(Project).order_by(Project.updated_at.desc()).limit(5)
+            select(Project)
+            .where(Project.owner_id == user_id)
+            .order_by(Project.updated_at.desc())
+            .limit(5)
         ).all()
         recent_projects = [
             RecentProjectItem(
@@ -57,7 +78,10 @@ def get_overview() -> OverviewSummaryResponse:
         ]
 
         lang_rows = db.scalars(
-            select(Project.primary_language).where(Project.primary_language.is_not(None))
+            select(Project.primary_language).where(
+                Project.owner_id == user_id,
+                Project.primary_language.is_not(None),
+            )
         ).all()
         counter = Counter(lang for lang in lang_rows if lang)
         total_langs = sum(counter.values())

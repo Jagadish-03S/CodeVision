@@ -20,9 +20,9 @@ export const DASHBOARD_NAV_ITEMS: NavItem[] = [
     id: "projects",
     label: "Projects",
     href: "/dashboard/projects",
-    phase: "Phase 1 Shell",
+    phase: "Phase 2",
     available: true,
-    description: "Project workspace shell. Full CRUD & auth arrive in Phase 2.",
+    description: "Create, edit, search, and delete your private projects.",
   },
   {
     id: "explorer",
