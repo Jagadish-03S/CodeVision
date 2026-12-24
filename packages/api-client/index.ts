@@ -3,10 +3,17 @@
  */
 
 import type {
+  AIChatRequest,
+  AIChatResponse,
+  AIConversationResponse,
+  AIMessageResponse,
+  AIModelCatalogEntry,
+  AIProviderCapability,
   AIProviderConfigureRequest,
   AIProviderResponse,
   AIProviderTestRequest,
   AIProviderTestResponse,
+  ArchitectureGraphResponse,
   AuthResponse,
   CodeDependencyResponse,
   CodeSymbolResponse,
@@ -302,5 +309,44 @@ export class CodeVisionClient {
       method: "POST",
       body: JSON.stringify(payload),
     });
+  }
+
+  getAICapabilities(): Promise<AIProviderCapability[]> {
+    return this.request<AIProviderCapability[]>("/ai/capabilities");
+  }
+
+  getAIModels(): Promise<AIModelCatalogEntry[]> {
+    return this.request<AIModelCatalogEntry[]>("/ai/models");
+  }
+
+  listConversations(projectId?: string): Promise<AIConversationResponse[]> {
+    const qs = projectId ? `?project_id=${encodeURIComponent(projectId)}` : "";
+    return this.request<AIConversationResponse[]>(`/ai/conversations${qs}`);
+  }
+
+  listConversationMessages(
+    conversationId: string,
+  ): Promise<AIMessageResponse[]> {
+    return this.request<AIMessageResponse[]>(
+      `/ai/conversations/${conversationId}/messages`,
+    );
+  }
+
+  chatWithRepository(payload: AIChatRequest): Promise<AIChatResponse> {
+    return this.request<AIChatResponse>("/ai/chat", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  // Architecture (Phase 7)
+  getArchitectureGraph(
+    projectId: string,
+    includeExternal = false,
+  ): Promise<ArchitectureGraphResponse> {
+    const qs = includeExternal ? "?include_external=true" : "";
+    return this.request<ArchitectureGraphResponse>(
+      `/architecture/${projectId}${qs}`,
+    );
   }
 }

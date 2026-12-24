@@ -37,7 +37,7 @@ export const DASHBOARD_NAV_ITEMS: NavItem[] = [
     label: "AI Assistant",
     href: "/dashboard/assistant",
     phase: "Phase 6",
-    available: false,
+    available: true,
     description: "Repository-aware AI chat with exact file and line citations.",
   },
   {
@@ -45,8 +45,8 @@ export const DASHBOARD_NAV_ITEMS: NavItem[] = [
     label: "Architecture",
     href: "/dashboard/architecture",
     phase: "Phase 7",
-    available: false,
-    description: "Interactive 3D/2D architecture diagrams and dependency graphs.",
+    available: true,
+    description: "Interactive architecture diagrams and dependency graphs.",
   },
   {
     id: "bugs",

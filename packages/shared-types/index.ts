@@ -146,6 +146,29 @@ export interface AIProviderTestResponse {
   tested_at: string;
 }
 
+export interface AIProviderCapability {
+  provider_key: ProviderKey;
+  supports_chat: boolean;
+  supports_streaming: boolean;
+  supports_tools: boolean;
+  supports_embeddings: boolean;
+  requires_api_key: boolean;
+  max_context_hint: number | null;
+}
+
+export interface AIModelCatalogEntry {
+  provider_key: ProviderKey;
+  provider_name: string;
+  provider_enabled: boolean;
+  model_id: string;
+  display_name: string;
+  context_window: number | null;
+  supports_streaming: boolean;
+  supports_tools: boolean;
+  supports_embeddings: boolean;
+  embedding_dimensions: number | null;
+}
+
 export interface LanguageStat {
   language: string;
   count: number;
@@ -237,4 +260,78 @@ export interface CodeDependencyResponse {
   target_path: string | null;
   dependency_type: string;
   line_number: number | null;
+}
+
+export interface AICitation {
+  file_id: string;
+  relative_path: string;
+  line_start: number | null;
+  symbol_name: string | null;
+  reason: string;
+}
+
+export interface AIMessageResponse {
+  id: string;
+  conversation_id: string;
+  role: "user" | "assistant" | "system";
+  content: string;
+  citations: AICitation[];
+  provider_key: string | null;
+  model_id: string | null;
+  created_at: string;
+}
+
+export interface AIConversationResponse {
+  id: string;
+  project_id: string;
+  repository_id: string | null;
+  title: string;
+  provider_key: string | null;
+  model_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AIChatRequest {
+  project_id: string;
+  repository_id?: string;
+  conversation_id?: string;
+  message: string;
+  provider_key?: string;
+  model_id?: string;
+}
+
+export interface AIChatResponse {
+  conversation: AIConversationResponse;
+  user_message: AIMessageResponse;
+  assistant_message: AIMessageResponse;
+}
+
+export interface GraphNode {
+  id: string;
+  label: string;
+  path: string;
+  group: string;
+  language: string;
+  line_count: number;
+  symbol_count: number;
+  is_external: boolean;
+}
+
+export interface GraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  dependency_type: string;
+  is_internal: boolean;
+  line_number: number | null;
+}
+
+export interface ArchitectureGraphResponse {
+  project_id: string;
+  repository_id: string | null;
+  repository_name: string | null;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  stats: Record<string, number>;
 }

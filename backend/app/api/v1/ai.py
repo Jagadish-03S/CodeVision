@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.ai.router.provider_router import get_all_capabilities
 from app.database.session import check_database_health, get_db
 from app.schemas.ai import (
     AIProviderConfigureRequest,
@@ -18,6 +19,45 @@ from app.services.ai_provider_service import (
 )
 
 router = APIRouter(prefix="/ai", tags=["AI Providers"])
+
+
+@router.get("/capabilities", summary="List provider capability matrix")
+def get_capabilities() -> list[dict]:
+    return [
+        {
+            "provider_key": c.provider_key,
+            "supports_chat": c.supports_chat,
+            "supports_streaming": c.supports_streaming,
+            "supports_tools": c.supports_tools,
+            "supports_embeddings": c.supports_embeddings,
+            "requires_api_key": c.requires_api_key,
+            "max_context_hint": c.max_context_hint,
+        }
+        for c in get_all_capabilities()
+    ]
+
+
+@router.get("/models", summary="List all available models across providers")
+def get_models() -> list[dict]:
+    providers = get_providers()
+    models: list[dict] = []
+    for p in providers:
+        for m in p.available_models:
+            models.append(
+                {
+                    "provider_key": p.provider_key,
+                    "provider_name": p.display_name,
+                    "provider_enabled": p.is_enabled,
+                    "model_id": m.model_id,
+                    "display_name": m.display_name,
+                    "context_window": m.context_window,
+                    "supports_streaming": m.supports_streaming,
+                    "supports_tools": m.supports_tools,
+                    "supports_embeddings": m.supports_embeddings,
+                    "embedding_dimensions": m.embedding_dimensions,
+                }
+            )
+    return models
 
 
 @router.get("/providers", response_model=list[AIProviderResponse], summary="List AI providers")
