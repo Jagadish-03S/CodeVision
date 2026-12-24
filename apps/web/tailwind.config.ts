@@ -10,16 +10,18 @@ const config: Config = {
     extend: {
       colors: {
         cv: {
-          bg: "#080B14",
-          "bg-secondary": "#101827",
-          surface: "#151F30",
-          "surface-hover": "#1B273C",
-          border: "#22304A",
-          primary: "#6C8CFF",
-          secondary: "#A78BFA",
-          cyan: "#39D5E8",
-          text: "#F4F7FF",
-          muted: "#98A6BD",
+          bg: "#070A12",
+          "bg-secondary": "#0C1220",
+          panel: "#111A2B",
+          surface: "#141F32",
+          "surface-hover": "#19263D",
+          border: "#1E2C45",
+          "border-bright": "#2B3F63",
+          primary: "#648BFF",
+          secondary: "#9875FF",
+          cyan: "#38D9E8",
+          text: "#F5F7FF",
+          muted: "#91A0B8",
         },
       },
       fontFamily: {
@@ -39,12 +41,34 @@ const config: Config = {
         ],
       },
       boxShadow: {
-        glow: "0 0 40px rgba(108, 140, 255, 0.16)",
-        "glow-cyan": "0 0 36px rgba(57, 213, 232, 0.14)",
+        glow: "0 0 40px rgba(100, 139, 255, 0.14)",
+        "glow-sm": "0 0 18px rgba(100, 139, 255, 0.2)",
+        "glow-cyan": "0 0 36px rgba(56, 217, 232, 0.16)",
+        card: "0 10px 30px -12px rgba(0, 0, 0, 0.55)",
       },
-      backgroundImage: {
-        "cv-grid":
-          "linear-gradient(to right, rgba(108,140,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(108,140,255,0.06) 1px, transparent 1px)",
+      keyframes: {
+        shimmer: {
+          "0%": { backgroundPosition: "-200% 0" },
+          "100%": { backgroundPosition: "200% 0" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0px)" },
+          "50%": { transform: "translateY(-6px)" },
+        },
+        pulseSlow: {
+          "0%, 100%": { opacity: "0.45" },
+          "50%": { opacity: "0.9" },
+        },
+        spinSlow: {
+          "0%": { transform: "rotate(0deg)" },
+          "100%": { transform: "rotate(360deg)" },
+        },
+      },
+      animation: {
+        shimmer: "shimmer 2.2s linear infinite",
+        float: "float 6s ease-in-out infinite",
+        "pulse-slow": "pulseSlow 4s ease-in-out infinite",
+        "spin-slow": "spinSlow 26s linear infinite",
       },
     },
   },
