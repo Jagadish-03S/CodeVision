@@ -5,458 +5,364 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
+  ArrowUpRight,
   Bot,
-  Bug,
-  Code2,
-  Cpu,
-  FileCode2,
+  Compass,
   GitBranch,
   Layers,
-  Lock,
-  Network,
-  ShieldCheck,
-  Sparkles,
-  TerminalSquare,
+  Shield,
+  Terminal,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 
-const CodeIntelligenceScene = dynamic(
+const IntelligenceCore3D = dynamic(
   () =>
-    import("@/components/landing/CodeIntelligenceScene").then(
-      (mod) => mod.CodeIntelligenceScene,
+    import("@/components/landing/IntelligenceCore3D").then(
+      (mod) => mod.IntelligenceCore3D,
     ),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-full w-full items-center justify-center rounded-2xl border border-cv-border/70 bg-cv-bg-secondary/60">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-cv-primary/30 border-t-cv-cyan" />
-      </div>
-    ),
-  },
+  { ssr: false },
 );
-
-const FEATURES = [
-  {
-    icon: Code2,
-    title: "Multi-Language Intelligence",
-    description:
-      "Tree-sitter parsing and AST analyzers built to map functions, classes, and imports across modern languages.",
-    phase: "Phase 3–4",
-  },
-  {
-    icon: Bot,
-    title: "Multi-AI Provider Layer",
-    description:
-      "Switch freely between OpenAI, Google Gemini, Anthropic Claude, and local Ollama models with encrypted keys.",
-    phase: "Phase 1 Config",
-  },
-  {
-    icon: Network,
-    title: "Architecture Visualization",
-    description:
-      "Transform raw source directories into interactive dependency graphs and module-level architecture views.",
-    phase: "Phase 7",
-  },
-  {
-    icon: Bug,
-    title: "Bug Detective",
-    description:
-      "Surface suspicious patterns, unhandled exceptions, null risks, and duplicate logic with file and line references.",
-    phase: "Phase 8",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Security Analyzer",
-    description:
-      "Static scanning for hardcoded secrets, unsafe configurations, and vulnerable dependencies without executing repo code.",
-    phase: "Phase 9",
-  },
-  {
-    icon: FileCode2,
-    title: "Automated Documentation",
-    description:
-      "Generate grounded READMEs, API references, module guides, and technical reports directly from actual source code.",
-    phase: "Phase 9",
-  },
-];
-
-const WORKFLOW_STEPS = [
-  {
-    step: "01",
-    title: "Connect a Repository",
-    description:
-      "Upload a ZIP archive, connect GitHub via OAuth, or link a local directory via the Tauri desktop app.",
-  },
-  {
-    step: "02",
-    title: "Parse & Index Safely",
-    description:
-      "Static Tree-sitter parsing extracts symbols, dependencies, and embeddings into PostgreSQL + pgvector without executing untrusted code.",
-  },
-  {
-    step: "03",
-    title: "Visualize & Query",
-    description:
-      "Explore interactive architecture maps and ask repository-aware questions with exact file and line citations.",
-  },
-];
-
-const TECH_STACK = [
-  { label: "Next.js + TypeScript", category: "Web Frontend" },
-  { label: "Three.js + R3F", category: "3D Engine" },
-  { label: "Tauri 2 + Rust", category: "Desktop" },
-  { label: "FastAPI + Python", category: "Backend" },
-  { label: "Tree-sitter + AST", category: "Code Parsing" },
-  { label: "PostgreSQL + pgvector", category: "Data & Vectors" },
-  { label: "Redis + Celery", category: "Jobs & Cache" },
-  { label: "OpenAI · Gemini · Claude · Ollama", category: "Multi-AI" },
-];
 
 export default function LandingPage() {
   return (
-    <div className="relative min-h-screen bg-cv-bg text-cv-text">
-      {/* Ambient radial lighting */}
+    <div className="relative min-h-screen bg-[#050711] text-[#EDF2FF]">
+      {/* Volumetric ambient depth */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[540px] w-[900px] -translate-x-1/2 rounded-full bg-cv-primary/12 blur-[120px]" />
-        <div className="absolute right-[-160px] top-[340px] h-[420px] w-[420px] rounded-full bg-cv-secondary/10 blur-[110px]" />
-        <div className="absolute bottom-[-120px] left-[-100px] h-[380px] w-[380px] rounded-full bg-cv-cyan/8 blur-[110px]" />
+        <div className="absolute inset-0 cv-grid-overlay opacity-40" />
+        <div className="absolute right-[-8%] top-[-12%] h-[720px] w-[720px] rounded-full bg-[#5678FF]/12 blur-[160px]" />
+        <div className="absolute left-[-10%] top-[28%] h-[520px] w-[520px] rounded-full bg-[#A18AFF]/10 blur-[150px]" />
+        <div className="absolute bottom-[-10%] right-[18%] h-[460px] w-[460px] rounded-full bg-[#54E5F2]/8 blur-[140px]" />
       </div>
 
-      {/* Navigation */}
-      <header className="sticky top-0 z-40 border-b border-cv-border/60 bg-cv-bg/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+      {/* Minimal Floating Navigation */}
+      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#050711]/70 backdrop-blur-2xl">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-6 lg:px-10">
           <Logo href="/" />
-          <nav className="hidden items-center gap-7 text-sm text-cv-muted md:flex">
-            <a href="#features" className="transition hover:text-cv-text">
-              Features
+          <nav className="hidden items-center gap-8 text-[13px] text-[#8B98B8] md:flex">
+            <a href="#understand" className="transition hover:text-[#EDF2FF]">
+              Intelligence
             </a>
-            <a href="#how-it-works" className="transition hover:text-cv-text">
-              How It Works
+            <a href="#dependencies" className="transition hover:text-[#EDF2FF]">
+              Architecture
             </a>
-            <a href="#architecture" className="transition hover:text-cv-text">
-              Technology
+            <a href="#detect" className="transition hover:text-[#EDF2FF]">
+              Analysis
             </a>
-            <Link href="/dashboard/ai-settings" className="transition hover:text-cv-text">
-              AI Providers
-            </Link>
+            <a href="#collaborate" className="transition hover:text-[#EDF2FF]">
+              AI Assistant
+            </a>
           </nav>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-lg border border-cv-primary/50 bg-cv-primary/15 px-4 py-2 text-sm font-medium text-cv-text transition hover:bg-cv-primary/25"
-            >
-              Launch CodeVision
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 rounded-full border border-[#5678FF]/45 bg-[#5678FF]/12 px-4 py-1.5 text-[13px] font-medium text-[#EDF2FF] transition hover:bg-[#5678FF]/25"
+          >
+            Open Workspace
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </header>
 
       <main className="relative z-10">
-        {/* Hero Section */}
-        <section className="mx-auto max-w-7xl px-6 pb-20 pt-14 lg:pb-24 lg:pt-20">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
+        {/* CINEMATIC FULL-VIEWPORT HERO */}
+        <section className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-[1400px] items-center px-6 py-12 lg:px-10">
+          <div className="grid w-full items-center gap-8 lg:grid-cols-12">
+            {/* Left Copy */}
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55 }}
-              className="lg:col-span-6"
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-5"
             >
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cv-primary/35 bg-cv-primary/10 px-3.5 py-1.5 text-xs font-medium text-cv-cyan">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Phase 1 Foundation · Web + Desktop Architecture</span>
+              <div className="inline-flex items-center gap-2.5 text-[11px] font-medium tracking-[0.22em] text-[#54E5F2] uppercase font-mono">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#54E5F2] shadow-[0_0_12px_#54E5F2]" />
+                CodeVision OS · v0.1
               </div>
 
-              <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-                <span className="cv-gradient-text">
-                  Your Entire Codebase. Understood.
+              <h1 className="mt-6 text-5xl font-semibold leading-[1.03] tracking-[-0.03em] sm:text-6xl xl:text-[68px]">
+                See Beyond
+                <br />
+                The Code.
+                <span className="mt-1 block cv-gradient-text">
+                  Understand Everything.
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-cv-muted sm:text-lg">
-                Meet an intelligent development platform that understands your
-                software, visualizes its architecture and helps you build better
-                code.
+              <p className="mt-7 max-w-md text-[15px] leading-[1.7] text-[#8B98B8]">
+                An intelligent engineering environment that transforms complex
+                software repositories into understandable, visual and actionable
+                intelligence.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="mt-10 flex flex-wrap items-center gap-4">
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center gap-2 rounded-xl bg-cv-primary px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:bg-cv-primary/90"
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-[#EDF2FF] px-6 py-3 text-[13px] font-semibold text-[#050711] transition hover:bg-[#54E5F2]"
                 >
-                  Launch CodeVision
-                  <ArrowRight className="h-4 w-4" />
+                  Explore Workspace
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                 </Link>
                 <a
-                  href="#features"
-                  className="inline-flex items-center gap-2 rounded-xl border border-cv-border bg-cv-surface/70 px-6 py-3 text-sm font-medium text-cv-text transition hover:border-cv-primary/50 hover:bg-cv-surface-hover"
+                  href="#understand"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-[13px] font-medium text-[#EDF2FF] transition hover:border-[#5678FF]/60 hover:bg-[#111631]/60"
                 >
-                  Explore Features
+                  Discover Intelligence
                 </a>
               </div>
 
-              <div className="mt-10 grid grid-cols-3 gap-4 border-t border-cv-border/70 pt-6">
+              <div className="mt-12 flex items-center gap-8 border-t border-white/[0.08] pt-6 font-mono text-[11px] text-[#8B98B8]">
                 <div>
-                  <p className="font-mono text-xs uppercase tracking-wider text-cv-muted">
-                    Architecture
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-cv-text">
-                    Web + Desktop
-                  </p>
+                  <span className="block text-[#EDF2FF]">Multi-AI</span>
+                  OpenAI · Gemini · Claude · Ollama
                 </div>
+                <div className="h-7 w-px bg-white/[0.08]" />
                 <div>
-                  <p className="font-mono text-xs uppercase tracking-wider text-cv-muted">
-                    AI Engine
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-cv-text">
-                    4 Providers
-                  </p>
-                </div>
-                <div>
-                  <p className="font-mono text-xs uppercase tracking-wider text-cv-muted">
-                    Analysis
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-cv-text">
-                    Static & Safe
-                  </p>
+                  <span className="block text-[#EDF2FF]">Zero Execution</span>
+                  Static & safe analysis
                 </div>
               </div>
             </motion.div>
 
+            {/* Right Unboxed Floating 3D Intelligence Core */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.65, delay: 0.1 }}
-              className="h-[380px] sm:h-[440px] lg:col-span-6 lg:h-[480px]"
+              transition={{ duration: 0.95, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="relative h-[420px] sm:h-[520px] lg:col-span-7 lg:h-[640px]"
             >
-              <CodeIntelligenceScene />
+              <IntelligenceCore3D />
             </motion.div>
           </div>
         </section>
 
-        {/* Product Explanation */}
-        <section className="border-y border-cv-border/60 bg-cv-bg-secondary/45 py-16">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="grid gap-8 lg:grid-cols-3">
-              <div className="flex gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-cv-primary/35 bg-cv-primary/10 text-cv-primary">
-                  <Layers className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-semibold text-cv-text">
-                    One Intelligence Engine
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-cv-muted">
-                    A single FastAPI backend powers both the Next.js web client
-                    and the Tauri 2 Windows desktop application.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-cv-cyan/35 bg-cv-cyan/10 text-cv-cyan">
-                  <Lock className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-semibold text-cv-text">
-                    Zero Arbitrary Execution
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-cv-muted">
-                    Every imported repository is treated as untrusted input.
-                    Static analysis never runs uploaded source code.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-cv-secondary/35 bg-cv-secondary/10 text-cv-secondary">
-                  <TerminalSquare className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-semibold text-cv-text">
-                    Grounded in Real Code
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-cv-muted">
-                    Designed to cite exact files and lines from indexed AST
-                    symbols rather than inventing plausible explanations.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Features Section */}
-        <section id="features" className="mx-auto max-w-7xl px-6 py-24">
-          <div className="max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-cv-cyan">
-              Core Modules
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-              Engineered for serious software repositories
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-cv-muted sm:text-base">
-              Built incrementally across 13 verified phases. Modules in upcoming
-              phases are clearly labeled inside the workspace.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((feature, idx) => {
-              const Icon = feature.icon;
-              return (
-                <motion.div
-                  key={feature.title}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.4, delay: idx * 0.05 }}
-                  className="cv-card group rounded-2xl p-6 transition hover:border-cv-primary/50"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-cv-border bg-cv-bg-secondary text-cv-primary transition group-hover:border-cv-primary/50 group-hover:text-cv-cyan">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <span className="rounded-full border border-cv-border bg-cv-bg-secondary/80 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-cv-muted">
-                      {feature.phase}
-                    </span>
-                  </div>
-                  <h3 className="mt-5 text-base font-semibold text-cv-text">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-cv-muted">
-                    {feature.description}
-                  </p>
-                </motion.div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* How It Works */}
+        {/* SECTION 1 — Understand Your Codebase (Split Editorial + AST Pane) */}
         <section
-          id="how-it-works"
-          className="border-y border-cv-border/60 bg-cv-bg-secondary/35 py-24"
+          id="understand"
+          className="border-t border-white/[0.06] py-28"
         >
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-cv-secondary">
-                How It Works
-              </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-                From raw repository to visual clarity
+          <div className="mx-auto grid max-w-[1400px] items-center gap-14 px-6 lg:grid-cols-12 lg:px-10">
+            <div className="lg:col-span-5">
+              <span className="font-mono text-[11px] tracking-[0.2em] text-[#54E5F2]">
+                01 / UNDERSTAND
+              </span>
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+                Understand Your Codebase.
               </h2>
-            </div>
-
-            <div className="mt-12 grid gap-6 md:grid-cols-3">
-              {WORKFLOW_STEPS.map((item) => (
-                <div
-                  key={item.step}
-                  className="relative rounded-2xl border border-cv-border bg-cv-bg/70 p-6"
-                >
-                  <span className="font-mono text-2xl font-semibold text-cv-primary/70">
-                    {item.step}
-                  </span>
-                  <h3 className="mt-4 text-lg font-semibold text-cv-text">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-cv-muted">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Technology Stack */}
-        <section id="architecture" className="mx-auto max-w-7xl px-6 py-24">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-cv-primary">
-                Technology Stack
+              <p className="mt-4 text-[15px] leading-relaxed text-[#8B98B8]">
+                Upload a ZIP archive or import directly from GitHub. CodeVision
+                maps files, detects languages, and extracts functions, classes,
+                and imports statically without ever running untrusted code.
               </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-                Modern foundation built to scale
-              </h2>
-            </div>
-            <div className="inline-flex items-center gap-2 text-xs text-cv-muted">
-              <Cpu className="h-4 w-4 text-cv-cyan" />
-              <span>PostgreSQL · pgvector · FastAPI · Next.js · Tauri 2</span>
-            </div>
-          </div>
-
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {TECH_STACK.map((tech) => (
-              <div
-                key={tech.category}
-                className="rounded-xl border border-cv-border bg-cv-surface/60 px-5 py-4 transition hover:border-cv-primary/40"
+              <Link
+                href="/dashboard/explorer"
+                className="mt-7 inline-flex items-center gap-2 text-[13px] font-medium text-[#54E5F2] hover:underline"
               >
-                <p className="font-mono text-[10px] uppercase tracking-wider text-cv-cyan">
-                  {tech.category}
-                </p>
-                <p className="mt-1.5 text-sm font-medium text-cv-text">
-                  {tech.label}
-                </p>
+                Open Code Explorer <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[#0D1226] to-[#050711] p-6 font-mono text-xs shadow-card">
+                <div className="mb-4 flex items-center gap-2 text-[11px] text-[#8B98B8]">
+                  <Terminal className="h-3.5 w-3.5 text-[#54E5F2]" />
+                  <span>intelligence/indexer.py · python-ast</span>
+                </div>
+                <pre className="overflow-x-auto leading-7 text-[#EDF2FF]/90">
+                  <span className="text-[#A18AFF]">class</span>{" "}
+                  <span className="text-[#54E5F2]">CodeSymbol</span>{" "}
+                  <span className="text-[#8B98B8]">→ indexed (L11–L29)</span>
+                  {"\n"}
+                  <span className="text-[#A18AFF]">def</span>{" "}
+                  <span className="text-[#5678FF]">extract_code_intelligence</span>
+                  <span className="text-[#8B98B8]">(language, source) → AST symbols</span>
+                  {"\n"}
+                  <span className="text-[#A18AFF]">import</span>{" "}
+                  <span className="text-[#EDF2FF]">safe_zip</span>{" "}
+                  <span className="text-[#8B98B8]">→ resolved internal edge</span>
+                </pre>
               </div>
-            ))}
+            </div>
           </div>
         </section>
 
-        {/* Call To Action */}
-        <section className="mx-auto max-w-7xl px-6 pb-24">
-          <div className="relative overflow-hidden rounded-3xl border border-cv-primary/35 bg-gradient-to-br from-cv-surface via-cv-bg-secondary to-cv-bg p-10 sm:p-14">
-            <div className="absolute inset-0 cv-grid-overlay opacity-50" />
-            <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+        {/* SECTION 2 — Discover Hidden Dependencies (Full-Width Constellation) */}
+        <section
+          id="dependencies"
+          className="border-t border-white/[0.06] bg-[#090D1A]/60 py-28"
+        >
+          <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div className="max-w-xl">
-                <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                  Ready to explore CodeVision?
+                <span className="font-mono text-[11px] tracking-[0.2em] text-[#5678FF]">
+                  02 / ARCHITECTURE
+                </span>
+                <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+                  Discover Hidden Dependencies.
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-cv-muted sm:text-base">
-                  Open the Phase 1 workspace to inspect real backend health,
-                  database connectivity, and configure OpenAI, Gemini, Claude,
-                  or local Ollama providers.
+                <p className="mt-4 text-[15px] leading-relaxed text-[#8B98B8]">
+                  See how modules connect across your system with interactive
+                  dependency graphs, inbound/outbound link inspection, and
+                  module grouping.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-2 rounded-xl bg-cv-primary px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:bg-cv-primary/90"
-                >
-                  Open Dashboard
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/dashboard/ai-settings"
-                  className="inline-flex items-center gap-2 rounded-xl border border-cv-border bg-cv-bg/70 px-6 py-3 text-sm font-medium text-cv-text transition hover:border-cv-cyan/50"
-                >
-                  Configure AI Providers
-                </Link>
-              </div>
+              <Link
+                href="/dashboard/architecture"
+                className="inline-flex items-center gap-2 text-[13px] font-medium text-[#5678FF] hover:text-[#54E5F2]"
+              >
+                Launch Architecture Canvas <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="mt-12 overflow-hidden rounded-3xl border border-white/[0.07] bg-[#050711]/90 p-6">
+              <svg viewBox="0 0 1000 220" className="h-[220px] w-full">
+                <g stroke="#5678FF" strokeOpacity="0.32" strokeWidth="1.2">
+                  <line x1="120" y1="110" x2="310" y2="60" />
+                  <line x1="120" y1="110" x2="310" y2="160" />
+                  <line x1="310" y1="60" x2="520" y2="110" />
+                  <line x1="310" y1="160" x2="520" y2="110" />
+                  <line x1="520" y1="110" x2="730" y2="55" />
+                  <line x1="520" y1="110" x2="730" y2="165" />
+                  <line x1="730" y1="55" x2="900" y2="110" />
+                  <line x1="730" y1="165" x2="900" y2="110" />
+                </g>
+                {[
+                  { x: 120, y: 110, label: "web/", c: "#54E5F2" },
+                  { x: 310, y: 60, label: "api-client/", c: "#5678FF" },
+                  { x: 310, y: 160, label: "shared-types/", c: "#A18AFF" },
+                  { x: 520, y: 110, label: "api/v1/", c: "#54E5F2" },
+                  { x: 730, y: 55, label: "intelligence/", c: "#5678FF" },
+                  { x: 730, y: 165, label: "security/", c: "#A18AFF" },
+                  { x: 900, y: 110, label: "postgres", c: "#54E5F2" },
+                ].map((n) => (
+                  <g key={n.label} transform={`translate(${n.x}, ${n.y})`}>
+                    <circle r="10" fill={n.c} />
+                    <circle r="20" fill={n.c} fillOpacity="0.1" />
+                    <text
+                      y="32"
+                      textAnchor="middle"
+                      fill="#EDF2FF"
+                      fontSize="11"
+                      className="font-mono"
+                    >
+                      {n.label}
+                    </text>
+                  </g>
+                ))}
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 3 — Detect Problems Before They Grow (Horizontal Rail) */}
+        <section id="detect" className="border-t border-white/[0.06] py-28">
+          <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
+            <span className="font-mono text-[11px] tracking-[0.2em] text-[#A18AFF]">
+              03 / ANALYSIS & SECURITY
+            </span>
+            <h2 className="mt-4 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
+              Detect Problems Before They Grow.
+            </h2>
+
+            <div className="mt-14 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+              {[
+                {
+                  icon: Compass,
+                  label: "Bug Detective",
+                  desc: "Bare except clauses, mutable default args, dynamic eval/exec, oversized functions, and empty catch blocks.",
+                  href: "/dashboard/bugs",
+                  accent: "text-[#54E5F2]",
+                },
+                {
+                  icon: Shield,
+                  label: "Security Intelligence",
+                  desc: "Hardcoded keys, shell=True, disabled TLS verification, and XSS sinks — with matched secret values redacted.",
+                  href: "/dashboard/security",
+                  accent: "text-[#A18AFF]",
+                },
+                {
+                  icon: Layers,
+                  label: "Code Quality Engine",
+                  desc: "Per-file complexity, function sizes, and heuristic maintainability scoring across indexed repositories.",
+                  href: "/dashboard/quality",
+                  accent: "text-[#5678FF]",
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className="group flex flex-col justify-between gap-4 py-8 transition hover:px-3 md:flex-row md:items-center"
+                  >
+                    <div className="flex items-center gap-4">
+                      <Icon className={`h-5 w-5 ${item.accent}`} />
+                      <h3 className="text-xl font-medium text-[#EDF2FF]">
+                        {item.label}
+                      </h3>
+                    </div>
+                    <p className="max-w-lg text-sm text-[#8B98B8]">
+                      {item.desc}
+                    </p>
+                    <ArrowUpRight className="h-5 w-5 shrink-0 text-[#8B98B8] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#EDF2FF]" />
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 4 — Collaborate With AI (Editorial Centerpiece) */}
+        <section
+          id="collaborate"
+          className="border-t border-white/[0.06] bg-gradient-to-b from-[#090D1A]/60 to-[#050711] py-32"
+        >
+          <div className="mx-auto max-w-4xl px-6 text-center">
+            <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-[#54E5F2]">
+              <Bot className="h-3.5 w-3.5" /> 04 / COLLABORATE WITH AI
+            </span>
+            <h2 className="mt-5 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+              Ask your repository.
+              <br />
+              <span className="cv-gradient-text">
+                Get answers grounded in real lines.
+              </span>
+            </h2>
+            <p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-[#8B98B8]">
+              Connect OpenAI, Google Gemini, Anthropic Claude, or local Ollama
+              models with Fernet-encrypted credentials and exact file/line
+              citations.
+            </p>
+            <div className="mt-10 flex flex-wrap justify-center gap-4">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2 rounded-full bg-[#EDF2FF] px-7 py-3.5 text-[13px] font-semibold text-[#050711] transition hover:bg-[#54E5F2]"
+              >
+                Enter Intelligence OS
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/dashboard/ai-settings"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 px-7 py-3.5 text-[13px] font-medium text-[#EDF2FF] transition hover:border-[#5678FF]/60"
+              >
+                Configure AI Providers
+              </Link>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-cv-border/70 bg-cv-bg-secondary/40">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-8 text-xs text-cv-muted sm:flex-row">
+      <footer className="border-t border-white/[0.06] py-10">
+        <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-4 px-6 text-xs text-[#8B98B8] sm:flex-row lg:px-10">
           <div className="flex items-center gap-3">
             <Logo href="/" compact />
-            <span>
-              <strong className="text-cv-text">CODEVISION</strong> — Understand
-              Code. Visualize Intelligence. Build Better Software.
+            <span className="font-mono tracking-wider text-[#EDF2FF]">
+              CODEVISION
             </span>
+            <span>— Intelligence for every line.</span>
           </div>
-          <div className="flex items-center gap-5">
-            <span className="inline-flex items-center gap-1.5">
-              <GitBranch className="h-3.5 w-3.5 text-cv-primary" />
-              Codename: CVISION · Phase 1
-            </span>
-            <Link href="/dashboard" className="hover:text-cv-text">
-              Workspace
-            </Link>
-          </div>
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+            <GitBranch className="h-3.5 w-3.5 text-[#5678FF]" />
+            CVISION · Web + Desktop Architecture
+          </span>
         </div>
       </footer>
     </div>

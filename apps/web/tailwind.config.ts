@@ -10,22 +10,25 @@ const config: Config = {
     extend: {
       colors: {
         cv: {
-          bg: "#070A12",
-          "bg-secondary": "#0C1220",
-          panel: "#111A2B",
-          surface: "#141F32",
-          "surface-hover": "#19263D",
-          border: "#1E2C45",
-          "border-bright": "#2B3F63",
-          primary: "#648BFF",
-          secondary: "#9875FF",
-          cyan: "#38D9E8",
-          text: "#F5F7FF",
-          muted: "#91A0B8",
+          obsidian: "#050711",
+          bg: "#050711",
+          "bg-secondary": "#090D1A",
+          indigo: "#111631",
+          panel: "#0D1226",
+          surface: "#111631",
+          "surface-hover": "#171E3E",
+          border: "#1C2544",
+          "border-bright": "#2B3866",
+          primary: "#5678FF",
+          secondary: "#A18AFF",
+          cyan: "#54E5F2",
+          text: "#EDF2FF",
+          muted: "#8B98B8",
         },
       },
       fontFamily: {
         sans: [
+          "Space Grotesk",
           "Inter",
           "Segoe UI",
           "system-ui",
@@ -33,6 +36,7 @@ const config: Config = {
           "sans-serif",
         ],
         mono: [
+          "IBM Plex Mono",
           "JetBrains Mono",
           "Cascadia Code",
           "Consolas",
@@ -41,10 +45,10 @@ const config: Config = {
         ],
       },
       boxShadow: {
-        glow: "0 0 40px rgba(100, 139, 255, 0.14)",
-        "glow-sm": "0 0 18px rgba(100, 139, 255, 0.2)",
-        "glow-cyan": "0 0 36px rgba(56, 217, 232, 0.16)",
-        card: "0 10px 30px -12px rgba(0, 0, 0, 0.55)",
+        glow: "0 0 60px rgba(86, 120, 255, 0.16)",
+        "glow-sm": "0 0 22px rgba(86, 120, 255, 0.24)",
+        "glow-cyan": "0 0 48px rgba(84, 229, 242, 0.2)",
+        card: "0 20px 50px -24px rgba(0, 0, 0, 0.85)",
       },
       keyframes: {
         shimmer: {
@@ -53,11 +57,11 @@ const config: Config = {
         },
         float: {
           "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-6px)" },
+          "50%": { transform: "translateY(-8px)" },
         },
         pulseSlow: {
-          "0%, 100%": { opacity: "0.45" },
-          "50%": { opacity: "0.9" },
+          "0%, 100%": { opacity: "0.35" },
+          "50%": { opacity: "0.8" },
         },
         spinSlow: {
           "0%": { transform: "rotate(0deg)" },
@@ -66,9 +70,9 @@ const config: Config = {
       },
       animation: {
         shimmer: "shimmer 2.2s linear infinite",
-        float: "float 6s ease-in-out infinite",
-        "pulse-slow": "pulseSlow 4s ease-in-out infinite",
-        "spin-slow": "spinSlow 26s linear infinite",
+        float: "float 7s ease-in-out infinite",
+        "pulse-slow": "pulseSlow 5s ease-in-out infinite",
+        "spin-slow": "spinSlow 32s linear infinite",
       },
     },
   },
